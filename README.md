@@ -4,7 +4,7 @@ A login-free Flutter DNS manager for Android phones, Android TV, Windows, Linux 
 
 ## Current features
 
-- Add, select and delete DNS profiles.
+- Add, edit, select and delete DNS profiles.
 - Validate hostnames, IPv4 and IPv6 addresses.
 - Android hostname mode opens native Android Private DNS settings. Enter the provider hostname and save it there; Android owns the encrypted DNS-over-TLS connection.
 - Android IP mode starts a user-approved DNS-only VPN. It intercepts IPv4 and IPv6 DNS requests addressed to the VPN's virtual resolvers and forwards them to the selected IPv4 or IPv6 DNS server over standard UDP port 53. Other app traffic is not routed through the VPN.
