@@ -157,7 +157,7 @@ class DnsVpnService : VpnService() {
         try { tunnel?.close() } catch (_: Exception) {}
         tunnel = null
         worker = null
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopForeground(true)
     }
 
     override fun onDestroy() {
