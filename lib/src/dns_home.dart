@@ -22,7 +22,13 @@ class _DnsHomeState extends State<DnsHome> {
   }
   Future<void> addAdGuardProfile() async {
     const address = 'dns.adguard-dns.com';
-    final existing = profiles.where((p) => p.address.toLowerCase() == address).firstOrNull;
+    DnsProfile? existing;
+    for (final profile in profiles) {
+      if (profile.address.toLowerCase() == address) {
+        existing = profile;
+        break;
+      }
+    }
     if (existing != null) {
       setState(() => selectedId = existing.id);
       _message('AdGuard DNS selected. Tap Configure system DNS to open Android Private DNS.');
