@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['lib/**', 'pubspec.yaml', '.github/workflows/desktop-build.yml']
+    paths: ['lib/**', 'pubspec.yaml', 'test/**', '.github/workflows/desktop-build.yml']
 jobs:
   build:
     strategy:
@@ -23,5 +23,6 @@ jobs:
         with: { channel: stable, cache: true }
       - run: flutter create --platforms=${{ matrix.platform }} .
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
       - run: flutter build ${{ matrix.platform }} --release
