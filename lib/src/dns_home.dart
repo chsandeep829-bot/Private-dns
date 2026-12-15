@@ -37,7 +37,23 @@ class _DnsHomeState extends State<DnsHome> {
       return;
     }
     if (platform == TargetPlatform.android) {
-      _showGuidance(p);
+      if (p.type == DnsInputType.ipv4) {
+        final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+          title: const Text('Start DNS-only VPN?'),
+          content: Text('Android will ask for VPN permission. Only DNS requests are routed to ${p.address}; other app traffic is not routed through this VPN. This IP-based mode uses standard DNS over UDP and is not encrypted. For encrypted DNS, use a provider hostname in Android Private DNS.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue')),
+          ],
+        ));
+        if (confirmed != true) return;
+        final started = await PlatformDns.startAndroidIpDnsVpn(p.address);
+        if (mounted) _message(started
+          ? 'VPN permission accepted and start requested. Android shows its VPN notification while active.'
+          : 'DNS VPN was not started. Check the Android permission prompt and try again.');
+      } else {
+        _showGuidance(p);
+      }
       return;
     }
     if (p.type == DnsInputType.hostname) {
@@ -131,6 +147,13 @@ class _DnsHomeState extends State<DnsHome> {
           const SizedBox(height: 18),
           FilledButton.icon(onPressed: current == null ? null : applySelected, icon: const Icon(Icons.settings_ethernet),
             label: const Padding(padding: EdgeInsets.symmetric(vertical: 13), child: Text('Configure system DNS'))),
+          if (Theme.of(context).platform == TargetPlatform.android) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(onPressed: () async {
+              final stopped = await PlatformDns.stopAndroidIpDnsVpn();
+              if (mounted) _message(stopped ? 'DNS VPN stop requested.' : 'Could not stop the DNS VPN.');
+            }, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Stop DNS VPN')),
+          ],
           if (Theme.of(context).platform == TargetPlatform.windows ||
               Theme.of(context).platform == TargetPlatform.linux ||
               Theme.of(context).platform == TargetPlatform.macOS) ...[
