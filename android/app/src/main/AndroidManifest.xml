@@ -38,5 +38,6 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-authorized DNS-only VPN forwarding" />
         </service>
+        <meta-data android:name="flutterEmbedding" android:value="2" />
     </application>
 </manifest>
