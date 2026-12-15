@@ -42,7 +42,7 @@ flutter build linux --release
 flutter build macos --release
 ```
 
-GitHub Actions workflows build Android APK and Windows/Linux/macOS release targets and run tests.
+GitHub Actions workflows build Android APK and Windows/Linux/macOS release targets and run tests. The CI Android APK uses a debug signing key for installation/testing only; configure a private release keystore before publishing to an app store or distributing production updates.
 
 ## Privacy
 
