@@ -48,7 +48,7 @@ class DesktopDns {
   static Future<String> _windows(String address) async {
     final family = address.contains(':') ? 'IPv6' : 'IPv4';
     final result = await _run('powershell', ['-NoProfile','-Command',
-      "\$c=Get-NetIPConfiguration | Where-Object { \$_.IPv4DefaultGateway -ne \$null } | Select-Object -First 1; if(-not \$c){throw 'No active adapter'}; \$a=\$c.InterfaceAlias; \$s=(Get-DnsClientServerAddress -InterfaceAlias \$a -AddressFamily $family).ServerAddresses; [pscustomobject]@{interface=\$a;servers=@(\$s)} | ConvertTo-Json -Compress"]);
+      "\$c=Get-NetIPConfiguration | Where-Object { \$_.IPv4DefaultGateway -ne \$null -or \$_.IPv6DefaultGateway -ne \$null } | Select-Object -First 1; if(-not \$c){throw 'No active adapter'}; \$a=\$c.InterfaceAlias; \$s=(Get-DnsClientServerAddress -InterfaceAlias \$a -AddressFamily $family -PolicyStore PersistentStore).ServerAddresses; [pscustomobject]@{interface=\$a;servers=@(\$s)} | ConvertTo-Json -Compress"]);
     final data = jsonDecode(result.stdout.toString()) as Map<String,dynamic>;
     final alias = data['interface'] as String;
     final servers = (data['servers'] as List).cast<String>();
