@@ -40,7 +40,7 @@ class _DnsHomeState extends State<DnsHome> {
       if (p.type == DnsInputType.ipv4 || p.type == DnsInputType.ipv6) {
         final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
           title: const Text('Start DNS-only VPN?'),
-          content: Text('Android will ask for VPN permission. Only DNS requests are routed to ${p.address}; other app traffic is not routed through this VPN. This IP-based mode uses standard DNS over UDP and is not encrypted. For encrypted DNS, use a provider hostname in Android Private DNS.'),
+          content: Text('Android will ask for VPN permission. Only DNS requests are routed to ${p.address}; other app traffic is not routed through this VPN. This IP-based mode uses standard DNS over UDP and is not encrypted. Starting it replaces any other active VPN. For encrypted DNS, use a provider hostname in Android Private DNS.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
             FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue')),
