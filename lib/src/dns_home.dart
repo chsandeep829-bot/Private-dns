@@ -29,8 +29,9 @@ class _DnsHomeState extends State<DnsHome> {
         break;
       }
     }
-    if (existing != null) {
-      setState(() => selectedId = existing.id);
+    final existingProfile = existing;
+    if (existingProfile != null) {
+      setState(() => selectedId = existingProfile.id);
       _message('AdGuard DNS selected. Tap Configure system DNS to open Android Private DNS.');
       return;
     }
@@ -180,7 +181,8 @@ class _DnsHomeState extends State<DnsHome> {
             const Icon(Icons.dns_outlined, size: 42, color: Colors.white54), const SizedBox(height: 12),
             const Text('No DNS profiles yet'), const SizedBox(height: 5),
             const Text('Add a hostname or IP address to begin.', style: TextStyle(color: Colors.white60)),
-            const SizedBox(height: 14), FilledButton.icon(onPressed: addAdGuardProfile, icon: const Icon(Icons.shield_outlined), label: const Text('Add AdGuard DNS')),\n            TextButton.icon(onPressed: addProfile, icon: const Icon(Icons.add), label: const Text('Add custom DNS')), 
+            const SizedBox(height: 14), FilledButton.icon(onPressed: addAdGuardProfile, icon: const Icon(Icons.shield_outlined), label: const Text('Add AdGuard DNS')),
+            TextButton.icon(onPressed: addProfile, icon: const Icon(Icons.add), label: const Text('Add custom DNS')), 
           ])))
           else ...profiles.map((p) => Card(child: RadioListTile<String>(
             value: p.id, groupValue: selectedId, onChanged: (v) => setState(() => selectedId = v),
