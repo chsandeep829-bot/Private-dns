@@ -29,6 +29,7 @@ class DnsVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopTunnel()
+            stopForeground(true)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -157,11 +158,11 @@ class DnsVpnService : VpnService() {
         try { tunnel?.close() } catch (_: Exception) {}
         tunnel = null
         worker = null
-        stopForeground(true)
     }
 
     override fun onDestroy() {
         stopTunnel()
+        stopForeground(true)
         super.onDestroy()
     }
 }
