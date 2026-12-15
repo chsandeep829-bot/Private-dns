@@ -32,8 +32,8 @@ class MainActivity : FlutterActivity() {
                     }
                     "startIpDnsVpn" -> {
                         val address = call.argument<String>("address")
-                        if (address.isNullOrBlank() || address.contains(":")) {
-                            result.error("INVALID_DNS", "The Android DNS VPN currently supports IPv4 server addresses only.", null)
+                        if (address.isNullOrBlank()) {
+                            result.error("INVALID_DNS", "Enter a valid IPv4 or IPv6 DNS server address.", null)
                         } else {
                             val permission = VpnService.prepare(this)
                             if (permission != null) {
