@@ -104,6 +104,16 @@ class _DnsHomeState extends State<DnsHome> {
       actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Got it'))],
     ));
   }
+  Future<void> editProfile(DnsProfile profile) async {
+    final result = await showDialog<DnsProfile>(
+      context: context,
+      builder: (_) => _AddProfileDialog(initial: profile),
+    );
+    if (result == null) return;
+    await widget.store.save(result);
+    setState(() { profiles = widget.store.all(); selectedId = result.id; });
+  }
+
   Future<void> removeProfile(DnsProfile p) async {
     await widget.store.delete(p.id);
     setState(() { profiles = widget.store.all(); selectedId = profiles.isEmpty ? null : profiles.first.id; });
@@ -141,8 +151,12 @@ class _DnsHomeState extends State<DnsHome> {
           else ...profiles.map((p) => Card(child: RadioListTile<String>(
             value: p.id, groupValue: selectedId, onChanged: (v) => setState(() => selectedId = v),
             title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('${p.address}\n${p.type.name.toUpperCase()}', style: const TextStyle(color: Colors.white60)),
-            isThreeLine: true, secondary: IconButton(tooltip: 'Delete profile', onPressed: () => removeProfile(p), icon: const Icon(Icons.delete_outline)),
+            subtitle: Text('${p.address}\\n${p.type.name.toUpperCase()}', style: const TextStyle(color: Colors.white60)),
+            isThreeLine: true,
+            secondary: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(tooltip: 'Edit profile', onPressed: () => editProfile(p), icon: const Icon(Icons.edit_outlined)),
+              IconButton(tooltip: 'Delete profile', onPressed: () => removeProfile(p), icon: const Icon(Icons.delete_outline)),
+            ]),
           ))),
           const SizedBox(height: 18),
           FilledButton.icon(onPressed: current == null ? null : applySelected, icon: const Icon(Icons.settings_ethernet),
@@ -169,7 +183,8 @@ class _DnsHomeState extends State<DnsHome> {
   }
 }
 class _AddProfileDialog extends StatefulWidget {
-  const _AddProfileDialog();
+  const _AddProfileDialog({this.initial});
+  final DnsProfile? initial;
   @override
   State<_AddProfileDialog> createState() => _AddProfileDialogState();
 }
@@ -177,6 +192,12 @@ class _AddProfileDialogState extends State<_AddProfileDialog> {
   final nameController = TextEditingController();
   final addressController = TextEditingController();
   String? error;
+  @override
+  void initState() {
+    super.initState();
+    nameController.text = widget.initial?.name ?? '';
+    addressController.text = widget.initial?.address ?? '';
+  }
   @override
   void dispose() { nameController.dispose(); addressController.dispose(); super.dispose(); }
   void save() {
@@ -186,12 +207,15 @@ class _AddProfileDialogState extends State<_AddProfileDialog> {
       setState(() => error = 'Enter a profile name and valid hostname, IPv4 or IPv6 address.');
       return;
     }
-    Navigator.pop(context, DnsProfile(id: DateTime.now().microsecondsSinceEpoch.toString(),
-      name: nameController.text.trim(), address: address, type: type, createdAt: DateTime.now()));
+    final now = DateTime.now();
+    Navigator.pop(context, DnsProfile(
+      id: widget.initial?.id ?? now.microsecondsSinceEpoch.toString(),
+      name: nameController.text.trim(), address: address, type: type,
+      createdAt: widget.initial?.createdAt ?? now));
   }
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Add DNS profile'),
+    title: Text(widget.initial == null ? 'Add DNS profile' : 'Edit DNS profile'),
     content: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
       TextField(controller: nameController, autofocus: true, decoration: const InputDecoration(labelText: 'Profile name', hintText: 'My personal DNS')),
       const SizedBox(height: 12),
@@ -199,6 +223,6 @@ class _AddProfileDialogState extends State<_AddProfileDialog> {
         decoration: const InputDecoration(labelText: 'DNS hostname or IP', hintText: 'dns.example.com or 1.1.1.1')),
       if (error != null) ...[const SizedBox(height: 10), Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
     ])),
-    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')), FilledButton(onPressed: save, child: const Text('Save profile'))],
+    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')), FilledButton(onPressed: save, child: Text(widget.initial == null ? 'Save profile' : 'Update profile'))],
   );
 }
