@@ -20,6 +20,31 @@ class _DnsHomeState extends State<DnsHome> {
     for (final p in profiles) { if (p.id == selectedId) return p; }
     return null;
   }
+  Future<void> addAdGuardProfile() async {
+    const address = 'dns.adguard-dns.com';
+    final existing = profiles.where((p) => p.address.toLowerCase() == address).firstOrNull;
+    if (existing != null) {
+      setState(() => selectedId = existing.id);
+      _message('AdGuard DNS selected. Tap Configure system DNS to open Android Private DNS.');
+      return;
+    }
+    final now = DateTime.now();
+    final profile = DnsProfile(
+      id: now.microsecondsSinceEpoch.toString(),
+      name: 'AdGuard DNS (Ad & Tracker Blocking)',
+      address: address,
+      type: DnsInputType.hostname,
+      createdAt: now,
+    );
+    await widget.store.save(profile);
+    if (!mounted) return;
+    setState(() {
+      profiles = widget.store.all();
+      selectedId = profile.id;
+    });
+    _message('AdGuard DNS added and selected. Tap Configure system DNS to activate it in Android.');
+  }
+
   Future<void> addProfile() async {
     final result = await showDialog<DnsProfile>(context: context, builder: (_) => const _AddProfileDialog());
     if (result == null) return;
@@ -33,7 +58,7 @@ class _DnsHomeState extends State<DnsHome> {
     if (platform == TargetPlatform.android && p.type == DnsInputType.hostname) {
       final opened = await PlatformDns.openAndroidPrivateDnsSettings();
       if (!mounted) return;
-      _message(opened ? 'Settings opened. Enter ${p.address} in Private DNS and save it there.' : 'Open your device network settings and configure ${p.address}.');
+      _message(opened ? 'Android Private DNS opened. Select “Private DNS provider hostname”, enter ${p.address}, and tap Save.' : 'This device does not expose a direct Private DNS screen. Open Wi-Fi/network settings and find Private DNS.');
       return;
     }
     if (platform == TargetPlatform.android) {
@@ -139,14 +164,17 @@ class _DnsHomeState extends State<DnsHome> {
           const SizedBox(height: 24),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             const Text('DNS PROFILES', style: TextStyle(letterSpacing: 1.2, fontWeight: FontWeight.bold)),
-            TextButton.icon(onPressed: addProfile, icon: const Icon(Icons.add), label: const Text('Add profile')),
+            Wrap(spacing: 4, children: [
+              TextButton.icon(onPressed: addAdGuardProfile, icon: const Icon(Icons.shield_outlined), label: const Text('Add AdGuard')),
+              TextButton.icon(onPressed: addProfile, icon: const Icon(Icons.add), label: const Text('Add profile')),
+            ]),
           ]),
           const SizedBox(height: 10),
           if (profiles.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(26), child: Column(children: [
             const Icon(Icons.dns_outlined, size: 42, color: Colors.white54), const SizedBox(height: 12),
             const Text('No DNS profiles yet'), const SizedBox(height: 5),
             const Text('Add a hostname or IP address to begin.', style: TextStyle(color: Colors.white60)),
-            const SizedBox(height: 14), FilledButton.icon(onPressed: addProfile, icon: const Icon(Icons.add), label: const Text('Add DNS')),
+            const SizedBox(height: 14), FilledButton.icon(onPressed: addAdGuardProfile, icon: const Icon(Icons.shield_outlined), label: const Text('Add AdGuard DNS')),\n            TextButton.icon(onPressed: addProfile, icon: const Icon(Icons.add), label: const Text('Add custom DNS')), 
           ])))
           else ...profiles.map((p) => Card(child: RadioListTile<String>(
             value: p.id, groupValue: selectedId, onChanged: (v) => setState(() => selectedId = v),
