@@ -19,16 +19,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "openPrivateDnsSettings" -> {
-                        try {
-                            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
-                                Intent("android.settings.PRIVATE_DNS_SETTINGS")
-                            else Intent(Settings.ACTION_WIRELESS_SETTINGS)
-                            startActivity(intent)
-                            result.success(true)
-                        } catch (_: Exception) {
-                            try { startActivity(Intent(Settings.ACTION_SETTINGS)); result.success(true) }
-                            catch (_: Exception) { result.success(false) }
-                        }
+                        result.success(openPrivateDnsSettings())
                     }
                     "startIpDnsVpn" -> {
                         val address = call.argument<String>("address")
@@ -54,6 +45,42 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun openPrivateDnsSettings(): Boolean {
+        // This action targets Android's Private DNS page rather than the Settings home screen.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val privateDnsIntent = Intent("android.settings.PRIVATE_DNS_SETTINGS")
+            if (privateDnsIntent.resolveActivity(packageManager) != null) {
+                return try {
+                    startActivity(privateDnsIntent)
+                    true
+                } catch (_: Exception) {
+                    openNetworkSettingsFallback()
+                }
+            }
+        }
+        return openNetworkSettingsFallback()
+    }
+
+    private fun openNetworkSettingsFallback(): Boolean {
+        // Some OEM builds (including some TV/MIUI builds) do not expose the Private DNS deep link.
+        // Fall back to Wi-Fi/network settings only; never send the user to the generic Settings home.
+        val candidates = listOf(
+            Intent(Settings.ACTION_WIFI_SETTINGS),
+            Intent(Settings.ACTION_WIRELESS_SETTINGS)
+        )
+        for (intent in candidates) {
+            if (intent.resolveActivity(packageManager) != null) {
+                return try {
+                    startActivity(intent)
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            }
+        }
+        return false
     }
 
     @Deprecated("Deprecated by Android; retained for broad API compatibility with VpnService consent.")
