@@ -23,8 +23,8 @@ class DesktopDns {
         final family = b['family'] as String;
         final servers = (b['servers'] as List).cast<String>();
         final action = servers.isEmpty
-          ? 'Set-DnsClientServerAddress -InterfaceAlias \${_ps(alias)} -AddressFamily $family -ResetServerAddresses'
-          : 'Set-DnsClientServerAddress -InterfaceAlias \${_ps(alias)} -AddressFamily $family -ServerAddresses @(\${servers.map(_ps).join(',')})';
+          ? 'Set-DnsClientServerAddress -InterfaceAlias ${_ps(alias)} -AddressFamily $family -ResetServerAddresses'
+          : 'Set-DnsClientServerAddress -InterfaceAlias ${_ps(alias)} -AddressFamily $family -ServerAddresses @(${servers.map(_ps).join(',')})';
         await _windowsElevated(action);
         break;
       case 'linux':
@@ -36,7 +36,7 @@ class DesktopDns {
       case 'macos':
         final name = b['service'] as String;
         final servers = (b['servers'] as List).cast<String>();
-        await _macElevated('networksetup -setdnsservers \${_sh(name)} \${servers.isEmpty ? 'empty' : servers.map(_sh).join(' ')}');
+        await _macElevated('networksetup -setdnsservers ${_sh(name)} ${servers.isEmpty ? 'empty' : servers.map(_sh).join(' ')}');
         break;
       default:
         throw StateError('Unknown saved DNS configuration.');
@@ -54,7 +54,7 @@ class DesktopDns {
     final servers = (data['servers'] as List).cast<String>();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key,jsonEncode({'platform':'windows','interface':alias,'family':family,'servers':servers}));
-    await _windowsElevated('Set-DnsClientServerAddress -InterfaceAlias \${_ps(alias)} -AddressFamily $family -ServerAddresses @(\${_ps(address)})');
+    await _windowsElevated('Set-DnsClientServerAddress -InterfaceAlias ${_ps(alias)} -AddressFamily $family -ServerAddresses @(${_ps(address)})');
     return 'DNS applied to $alias.';
   }
 
@@ -80,7 +80,7 @@ class DesktopDns {
     final order = await _run('networksetup',['-listnetworkserviceorder']);
     String? service;
     for(final block in order.stdout.toString().split(RegExp(r'(?=\(\d+\)\s)'))) {
-      if(RegExp('Device: \${RegExp.escape(device)}(?:,|\\))').hasMatch(block)) {
+      if(RegExp('Device: ${RegExp.escape(device)}(?:,|\\))').hasMatch(block)) {
         service=RegExp(r'^\(\d+\)\s*(.+)').firstMatch(block)?.group(1)?.trim();
       }
     }
@@ -90,7 +90,7 @@ class DesktopDns {
     final servers=text.startsWith("There aren't any DNS Servers")?<String>[]:text.split('\n').where((s)=>s.trim().isNotEmpty).toList();
     final prefs=await SharedPreferences.getInstance();
     await prefs.setString(_key,jsonEncode({'platform':'macos','service':service,'servers':servers}));
-    await _macElevated('networksetup -setdnsservers \${_sh(service)} \${_sh(address)}');
+    await _macElevated('networksetup -setdnsservers ${_sh(service)} ${_sh(address)}');
     return 'DNS applied to $service.';
   }
 
@@ -104,13 +104,13 @@ class DesktopDns {
     final escaped=command.replaceAll('\\','\\\\').replaceAll('"','\\"');
     await _run('osascript',['-e','do shell script "$escaped" with administrator privileges']);
   }
-  static String _ps(String s)=>"'\${s.replaceAll("'","''")}'";
-  static String _sh(String s)=>"'\${s.replaceAll("'","'\\''")}'";
+  static String _ps(String s)=>"'${s.replaceAll("'","''")}'";
+  static String _sh(String s)=>"'${s.replaceAll("'","'\\''")}'";
   static Future<ProcessResult> _run(String exe,List<String> args) async {
     final r=await Process.run(exe,args);
     if(r.exitCode!=0){
       final detail=r.stderr.toString().trim().isNotEmpty?r.stderr.toString().trim():r.stdout.toString().trim();
-      throw StateError(detail.isEmpty?'$exe failed (\${r.exitCode}).':detail);
+      throw StateError(detail.isEmpty?'$exe failed (${r.exitCode}).':detail);
     }
     return r;
   }
