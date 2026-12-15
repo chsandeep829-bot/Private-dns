@@ -7,7 +7,7 @@ A login-free Flutter DNS manager for Android phones, Android TV, Windows, Linux 
 - Add, select and delete DNS profiles.
 - Validate hostnames, IPv4 and IPv6 addresses.
 - Android hostname mode opens native Android Private DNS settings. Enter the provider hostname and save it there; Android owns the encrypted DNS-over-TLS connection.
-- Android IPv4 mode starts a user-approved DNS-only VPN. It intercepts DNS requests addressed to the VPN's virtual resolver and forwards them to the selected IPv4 DNS server over standard UDP port 53. Other app traffic is not routed through the VPN.
+- Android IP mode starts a user-approved DNS-only VPN. It intercepts IPv4 and IPv6 DNS requests addressed to the VPN's virtual resolvers and forwards them to the selected IPv4 or IPv6 DNS server over standard UDP port 53. Other app traffic is not routed through the VPN.
 - Android TV launcher entry is included; the same Android DNS modes are available with the Flutter UI.
 - Windows, Linux (NetworkManager) and macOS can apply IPv4/IPv6 DNS to the active network connection after administrator approval.
 - Desktop previous DNS settings are saved locally and can be restored from the app.
@@ -16,7 +16,7 @@ A login-free Flutter DNS manager for Android phones, Android TV, Windows, Linux 
 ## Security and platform limitations
 
 - Android native Private DNS is the preferred encrypted option and requires a provider hostname that supports DNS-over-TLS. The user must confirm/save it in Android Settings.
-- Android IP mode currently supports IPv4 upstream servers only and uses ordinary, unencrypted DNS-over-UDP. An IP address alone does not mean encrypted DNS. IPv6 upstream support and an encrypted DoH/DoT forwarding engine are not implemented yet.
+- Android IP mode supports IPv4 and IPv6 upstream servers and uses ordinary, unencrypted DNS-over-UDP. An IP address alone does not mean encrypted DNS. An encrypted DoH/DoT forwarding engine is not implemented yet.
 - Desktop system DNS settings accept server IP addresses, not provider hostnames. Desktop DNS changes affect the active network connection and may need to be repeated after switching networks.
 - Windows uses PowerShell network cmdlets with UAC elevation. Linux currently targets NetworkManager and uses pkexec. macOS uses networksetup with administrator authorization.
 - DNS-only VPN routing does not override apps that use their own hard-coded DNS or encrypted DNS implementation.
