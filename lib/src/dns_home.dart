@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dns_profile.dart';
 import 'dns_validator.dart';
+import 'desktop_dns.dart';
 import 'platform_dns.dart';
 import 'profile_store.dart';
 
@@ -28,12 +29,44 @@ class _DnsHomeState extends State<DnsHome> {
   Future<void> applySelected() async {
     final p = selected;
     if (p == null) return;
-    if (p.type == DnsInputType.hostname && (Theme.of(context).platform == TargetPlatform.android)) {
+    final platform = Theme.of(context).platform;
+    if (platform == TargetPlatform.android && p.type == DnsInputType.hostname) {
       final opened = await PlatformDns.openAndroidPrivateDnsSettings();
       if (!mounted) return;
       _message(opened ? 'Settings opened. Enter ${p.address} in Private DNS and save it there.' : 'Open your device network settings and configure ${p.address}.');
-    } else {
+      return;
+    }
+    if (platform == TargetPlatform.android) {
       _showGuidance(p);
+      return;
+    }
+    if (p.type == DnsInputType.hostname) {
+      _message('Desktop system DNS settings require an IPv4 or IPv6 server address. Hostname profiles are supported by Android Private DNS.');
+      return;
+    }
+    final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Change system DNS?'),
+      content: Text('This changes DNS for the active network connection to ${p.address}. Your current DNS settings will be saved locally so you can restore them. Your operating system may ask for administrator approval.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue')),
+      ],
+    ));
+    if (confirmed != true) return;
+    try {
+      final message = await DesktopDns.apply(p.address);
+      if (mounted) _message(message);
+    } catch (error) {
+      if (mounted) _message('DNS was not applied: $error');
+    }
+  }
+
+  Future<void> restoreDns() async {
+    try {
+      final message = await DesktopDns.restore();
+      if (mounted) _message(message);
+    } catch (error) {
+      if (mounted) _message('Could not restore DNS: $error');
     }
   }
   void _showGuidance(DnsProfile p) {
@@ -98,6 +131,13 @@ class _DnsHomeState extends State<DnsHome> {
           const SizedBox(height: 18),
           FilledButton.icon(onPressed: current == null ? null : applySelected, icon: const Icon(Icons.settings_ethernet),
             label: const Padding(padding: EdgeInsets.symmetric(vertical: 13), child: Text('Configure system DNS'))),
+          if (Theme.of(context).platform == TargetPlatform.windows ||
+              Theme.of(context).platform == TargetPlatform.linux ||
+              Theme.of(context).platform == TargetPlatform.macOS) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(onPressed: restoreDns, icon: const Icon(Icons.settings_backup_restore),
+              label: const Text('Restore previous DNS settings')),
+          ],
           const SizedBox(height: 12),
           const Text('This app does not display Connected until the operating system confirms an active DNS configuration. It never silently changes network settings.',
             textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
