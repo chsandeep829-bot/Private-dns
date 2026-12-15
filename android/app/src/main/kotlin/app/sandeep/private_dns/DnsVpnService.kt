@@ -121,7 +121,7 @@ class DnsVpnService : VpnService() {
         val udpLength = u16(packet, 44)
         if (udpLength < 8 || 40 + udpLength > packet.size) return null
         val query = packet.copyOfRange(48, 40 + udpLength)
-        return exchangeDns(packet, upstream, query) { dns -> buildResponseV6(packet, sourcePort, dns) }
+        return exchangeDns(upstream, query) { dns -> buildResponseV6(packet, sourcePort, dns) }
     }
 
     private fun exchangeDns(
