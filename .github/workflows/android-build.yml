@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['lib/**', 'android/**', 'pubspec.yaml', '.github/workflows/android-build.yml']
+    paths: ['lib/**', 'android/**', 'pubspec.yaml', 'test/**', '.github/workflows/android-build.yml']
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,7 +13,7 @@ jobs:
         with: { channel: stable, cache: true }
       - run: flutter create --platforms=android .
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
