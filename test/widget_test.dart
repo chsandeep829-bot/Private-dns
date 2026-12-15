@@ -23,7 +23,7 @@ void main() {
 
   testWidgets('creates, edits and deletes a DNS profile', (tester) async {
     await launchApp(tester);
-    await tester.tap(find.text('Add DNS'));
+    await tester.tap(find.byTooltip('Add DNS profile'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), 'Cloudflare DNS');
